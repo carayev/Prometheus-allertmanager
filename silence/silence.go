@@ -578,10 +578,7 @@ func (s *Silences) GC() (int, error) {
 	var targetVi versionIndex
 	if needsRealloc {
 		// Allocate new slice with growth buffer.
-		newCap := len(s.vi) * 5 / 4
-		if newCap < 1024 {
-			newCap = 1024
-		}
+		newCap := max(len(s.vi)*5/4, 1024)
 		targetVi = make(versionIndex, 0, newCap)
 	} else {
 		targetVi = s.vi[:0]
@@ -1072,8 +1069,8 @@ func (s *Silences) loadSnapshot(r io.Reader) error {
 	if err != nil {
 		return err
 	}
-	// TODO: choose a better len?
-	newVersionIndex := make(versionIndex, 0, len(st))
+	// Choose new version index capacity with some growth buffer.
+	newVersionIndex := make(versionIndex, 0, max(len(st)*5/4, 1024))
 	for _, e := range st {
 		// Comments list was moved to a single comment. Upgrade on loading the snapshot.
 		if len(e.Silence.Comments) > 0 {
