@@ -138,17 +138,25 @@ func (n *Notifier) getBotToken() (string, error) {
 }
 
 func (n *Notifier) getChatID() (int64, error) {
+	// Return cached value if already set
+	if n.conf.ChatID != 0 {
+		return n.conf.ChatID, nil
+	}
+
+	// Read from file if ChatIDFile is configured
 	if len(n.conf.ChatIDFile) > 0 {
 		content, err := os.ReadFile(n.conf.ChatIDFile)
 		if err != nil {
 			return 0, fmt.Errorf("could not read %s: %w", n.conf.ChatIDFile, err)
 		}
-		chatIDStr := strings.TrimSpace(string(content))
-		chatID, err := strconv.ParseInt(chatIDStr, 10, 64)
+		chatID, err := strconv.ParseInt(strings.TrimSpace(string(content)), 10, 64)
 		if err != nil {
 			return 0, fmt.Errorf("could not parse chat_id from %s: %w", n.conf.ChatIDFile, err)
 		}
+		// Cache the value for future use
+		n.conf.ChatID = chatID
 		return chatID, nil
 	}
-	return n.conf.ChatID, nil
+
+	return 0, fmt.Errorf("chat_id not configured")
 }
